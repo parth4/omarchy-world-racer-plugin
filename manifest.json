@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "id": "io.github.parth4.world-racer",
+  "name": "World Racer",
+  "version": "1.0.0",
+  "author": "parth4",
+  "license": "MIT",
+  "description": "Today's World Racer daily track in your bar, with one click to race it in Game Vibes.",
+  "homepage": "https://world-racer.vercel.app",
+  "repository": "https://github.com/parth4/omarchy-world-racer-plugin",
+  "keywords": ["game", "racing", "game-vibes", "retro"],
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "World Racer",
+    "description": "Daily track and a Play button for World Racer in Game Vibes",
+    "category": "Info",
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "backgroundRefresh": true,
+      "refreshMinutes": 60
+    },
+    "schema": [
+      {
+        "key": "backgroundRefresh",
+        "type": "boolean",
+        "label": "Check the daily track in the background",
+        "defaultValue": true
+      },
+      {
+        "key": "refreshMinutes",
+        "type": "integer",
+        "label": "Background check interval (minutes)",
+        "min": 30,
+        "max": 720,
+        "step": 30,
+        "defaultValue": 60
+      }
+    ]
+  }
+}
