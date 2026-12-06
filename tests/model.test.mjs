@@ -1,10 +1,12 @@
 import test from "node:test"
 import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
 import { createRequire } from "node:module"
 
 const require = createRequire(import.meta.url)
 const Model = require("../Model.js")
 const TrackNames = require("../TrackNames.js")
+const BAR_WIDGET_QML = readFileSync(new URL("../BarWidget.qml", import.meta.url), "utf8")
 
 const NOW_DEC_6_2026 = Date.UTC(2026, 11, 6, 18, 0, 0)
 
@@ -58,7 +60,6 @@ test("live-shape /api/daily-bake sample picks daily track matching officialRoadQ
   assert.equal(res.daily.countryId, "india")
   assert.equal(res.daily.trackId, "buddh")
   assert.equal(res.daily.name, "Buddh International Circuit")
-  assert.equal(res.daily.shortName, "Buddh")
   assert.equal(res.daily.country, "India")
   assert.equal(res.daily.auditedAt, "2026-12-02")
 })
@@ -78,7 +79,6 @@ test("lastAuditedAt overrides auditedAt and most recent within 14 days wins", ()
   assert.equal(res.ok, true)
   assert.equal(res.daily.key, "india:marinedrive")
   assert.equal(res.daily.name, "Mumbai Marine Drive")
-  assert.equal(res.daily.shortName, "Marine Drive")
   assert.equal(res.daily.country, "India")
 })
 
@@ -158,7 +158,6 @@ test("falls back to prettified display name and country for unknown ids", () => 
   assert.ok(res.daily)
   assert.equal(res.daily.name, "Milford Sound Pass")
   assert.equal(res.daily.country, "New Zealand")
-  assert.ok(res.daily.shortName.length <= Model.MAX_SHORT_LEN)
 
   // Also works when trackNames helper is omitted
   const resNoMap = Model.parseDailyBake(feed, { nowMs: NOW_DEC_6_2026 })
@@ -201,10 +200,6 @@ test("neutralizeMarkup strips control chars, replaces angle brackets, and enforc
   const clampedCard = Model.neutralizeMarkup(longName, Model.MAX_NAME_LEN)
   assert.equal(clampedCard.length <= Model.MAX_NAME_LEN, true)
   assert.equal(clampedCard.endsWith("\u2026"), true)
-
-  const clampedPill = Model.pillLabel(longName, "")
-  assert.equal(clampedPill.length <= Model.MAX_SHORT_LEN, true)
-  assert.equal(clampedPill.endsWith("\u2026"), true)
 })
 
 test("clampRefreshMinutes enforces 30..720 range with 60 default", () => {
@@ -223,4 +218,20 @@ test("TrackNames maps bundled official tracks and countries accurately", () => {
   assert.equal(TrackNames.trackName("usa", "c2c_s1"), "Coast to Coast 1/7 · SF Bay · California")
   assert.equal(TrackNames.countryName("uk"), "UK")
   assert.equal(TrackNames.countryName("unknown-land"), "Unknown Land")
+})
+
+test("BarWidget.qml exposes shell summon/toggle/hide shape contract", () => {
+  assert.match(BAR_WIDGET_QML, /\bmoduleName:\s*"io\.github\.parth4\.world-racer"/)
+  assert.match(BAR_WIDGET_QML, /\breadonly property bool opened:\s*root\.popupOpen\b/)
+  assert.match(BAR_WIDGET_QML, /\bfunction open\(\)\s*\{\s*root\.popupOpen\s*=\s*true\s*\}/)
+  assert.match(BAR_WIDGET_QML, /\bfunction close\(\)\s*\{\s*root\.popupOpen\s*=\s*false\s*\}/)
+})
+
+test("BarWidget.qml keeps the bar pill icon-only and sanitizes tooltip/card text", () => {
+  const pillBlock = BAR_WIDGET_QML.match(/WidgetButton\s*\{[\s\S]*?id:\s*pillButton[\s\S]*?\n\s*\}/)
+  assert.ok(pillBlock, "WidgetButton pillButton block should exist")
+  assert.match(pillBlock[0], /\btext:\s*root\.barIcon\b/)
+  assert.match(pillBlock[0], /\btooltipText:\s*root\.safeTooltip\b/)
+  assert.doesNotMatch(BAR_WIDGET_QML, /\bpillText\b|\bsafePillLabel\b|\bpillLabel\b/)
+  assert.match(BAR_WIDGET_QML, /safeTooltip:[\s\S]*?Model\.neutralizeMarkup\(/)
 })

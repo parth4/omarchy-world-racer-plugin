@@ -4,7 +4,6 @@
 var MAX_PAYLOAD_BYTES = 65536
 var MAX_CONFIGS = 64
 var MAX_NAME_LEN = 80
-var MAX_SHORT_LEN = 16
 var MAX_COUNTRY_LEN = 40
 var DAILY_WINDOW_MS = 14 * 86400000
 var MIN_REFRESH_MINUTES = 30
@@ -34,14 +33,6 @@ function neutralizeMarkup(value, maxLen) {
     text = text.slice(0, Math.max(1, limit - 1)).replace(/\s+$/, "") + "\u2026"
   }
   return text
-}
-
-// Short, compact label for the horizontal bar pill.
-function pillLabel(name, shortName) {
-  var candidate = (typeof shortName === "string" && shortName.replace(/^\s+|\s+$/g, "") !== "")
-    ? shortName
-    : name
-  return neutralizeMarkup(candidate, MAX_SHORT_LEN)
 }
 
 function clampRefreshMinutes(value) {
@@ -221,9 +212,6 @@ function parseDailyBake(raw, opts) {
   var fullName = (names && typeof names.trackName === "function")
     ? names.trackName(best.countryId, best.trackId)
     : fallbackPrettifyId(best.trackId)
-  var shortName = (names && typeof names.trackShortName === "function")
-    ? names.trackShortName(best.countryId, best.trackId)
-    : fullName
   var country = (names && typeof names.countryName === "function")
     ? names.countryName(best.countryId)
     : fallbackPrettifyId(best.countryId)
@@ -236,7 +224,6 @@ function parseDailyBake(raw, opts) {
       countryId: best.countryId,
       trackId: best.trackId,
       name: neutralizeMarkup(fullName, MAX_NAME_LEN),
-      shortName: pillLabel(fullName, shortName),
       country: neutralizeMarkup(country, MAX_COUNTRY_LEN),
       auditedAt: best.auditedAt,
       auditedMs: best.auditedMs
@@ -249,14 +236,12 @@ if (typeof module !== "undefined" && module.exports) {
     MAX_PAYLOAD_BYTES: MAX_PAYLOAD_BYTES,
     MAX_CONFIGS: MAX_CONFIGS,
     MAX_NAME_LEN: MAX_NAME_LEN,
-    MAX_SHORT_LEN: MAX_SHORT_LEN,
     MAX_COUNTRY_LEN: MAX_COUNTRY_LEN,
     DAILY_WINDOW_MS: DAILY_WINDOW_MS,
     MIN_REFRESH_MINUTES: MIN_REFRESH_MINUTES,
     MAX_REFRESH_MINUTES: MAX_REFRESH_MINUTES,
     DEFAULT_REFRESH_MINUTES: DEFAULT_REFRESH_MINUTES,
     neutralizeMarkup: neutralizeMarkup,
-    pillLabel: pillLabel,
     clampRefreshMinutes: clampRefreshMinutes,
     parseAuditDateMs: parseAuditDateMs,
     parseDailyBake: parseDailyBake

@@ -1,12 +1,12 @@
 # World Racer — Omarchy Bar Widget
 
-Today's [World Racer](https://world-racer.vercel.app) daily track in your Omarchy bar, with one click to race it in Game Vibes.
+A checkered-flag [World Racer](https://world-racer.vercel.app) widget for your Omarchy bar — hover or open it for today's daily track, with one click to race it in Game Vibes.
 
 ![World Racer bar widget preview](preview.png)
 
 ## What it does
 
-- Shows a compact checkered-flag pill with today's World Racer daily track in your Omarchy bar (icon only on vertical bars or when offline).
+- Shows a compact checkered-flag icon in your Omarchy bar (icon-only in every state, horizontal or vertical), with today's World Racer daily track in the hover tooltip.
 - Left-clicking opens a themed popup card with the full daily track name, country, and a **Play World Racer** button that launches the game in Game Vibes.
 - If World Racer is not installed in `~/Games/vibes/world-racer/`, the card offers a one-click **Install World Racer** button backed by Omarchy's own Game Vibes installer.
 
@@ -39,6 +39,16 @@ omarchy games vibes install https://github.com/parth4/omarchy-world-racer-game
 - **Left click**: open or close the popup card.
 - **Middle click**: refresh today's daily track immediately.
 - **Right click**: launch World Racer directly in Game Vibes (opens the card if the game is not installed yet).
+
+### Open from a keybinding or script
+
+You can open, toggle, or close the popup card from a Hyprland keybinding or script using `omarchy-shell`:
+
+```bash
+omarchy-shell shell summon io.github.parth4.world-racer
+omarchy-shell shell toggle io.github.parth4.world-racer
+omarchy-shell shell hide io.github.parth4.world-racer
+```
 
 ## Settings
 

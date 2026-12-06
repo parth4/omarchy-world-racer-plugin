@@ -39,7 +39,6 @@ BarWidget {
   property bool popupOpen: false
   property bool installed: true
   property string dailyName: ""
-  property string dailyShortName: ""
   property string dailyCountry: ""
   property string dailyAuditedAt: ""
   property bool offline: false
@@ -66,11 +65,6 @@ BarWidget {
 
   readonly property string safeDailyName: root.offline ? "" : Model.neutralizeMarkup(root.dailyName, Model.MAX_NAME_LEN)
   readonly property string safeDailyCountry: root.offline ? "" : Model.neutralizeMarkup(root.dailyCountry, Model.MAX_COUNTRY_LEN)
-  readonly property string safePillLabel: root.offline ? "" : Model.pillLabel(root.dailyName, root.dailyShortName)
-
-  readonly property string pillText: (!root.vertical && root.safePillLabel !== "")
-    ? (root.barIcon + " " + root.safePillLabel)
-    : root.barIcon
 
   readonly property string safeTooltip: root.safeDailyName !== ""
     ? Model.neutralizeMarkup(strings.t("tooltip.daily").arg(root.safeDailyName), 120)
@@ -80,6 +74,14 @@ BarWidget {
     if (root.lastUpdatedMs <= 0) return ""
     var loc = Qt.locale(Commons.I18n.formatLocale)
     return new Date(root.lastUpdatedMs).toLocaleTimeString(loc, Locale.ShortFormat)
+  }
+
+  // Shape contract for shell.summon/hide/toggle routing (Bar.findPanelWidget
+  // requires open/close/opened on the bar-widget root).
+  readonly property bool opened: root.popupOpen
+
+  function open() {
+    root.popupOpen = true
   }
 
   function close() {
@@ -93,7 +95,6 @@ BarWidget {
   onDailyNameChanged: {
     if (!root._updatingDaily) {
       root._dailyPinned = true
-      root.dailyShortName = ""
       root.offline = false
       root.fetchFailed = false
       root.noDailyToday = false
@@ -105,7 +106,6 @@ BarWidget {
       root._dailyPinned = true
       root._updatingDaily = true
       root.dailyName = ""
-      root.dailyShortName = ""
       root.dailyCountry = ""
       root.dailyAuditedAt = ""
       root.fetchFailed = true
@@ -158,7 +158,7 @@ BarWidget {
   }
 
   function launchGame() {
-    root.popupOpen = false
+    root.close()
     if (root.bar) root.bar.run(root.launchCommand)
   }
 
@@ -169,7 +169,7 @@ BarWidget {
   }
 
   function openWebsite() {
-    root.popupOpen = false
+    root.close()
     if (root.bar) root.bar.run(root.websiteCommand)
   }
 
@@ -228,13 +228,11 @@ BarWidget {
       root._updatingDaily = true
       if (result.daily) {
         root.dailyName = result.daily.name
-        root.dailyShortName = result.daily.shortName
         root.dailyCountry = result.daily.country
         root.dailyAuditedAt = result.daily.auditedAt
         root.noDailyToday = false
       } else {
         root.dailyName = ""
-        root.dailyShortName = ""
         root.dailyCountry = ""
         root.dailyAuditedAt = ""
         root.noDailyToday = true
@@ -276,7 +274,7 @@ BarWidget {
       root.checkInstalled()
       installRecheckTimer.restart()
       if (exitCode === 0) {
-        root.popupOpen = false
+        root.close()
       } else {
         notifyProc.command = [
           "omarchy-notification-send",
@@ -327,7 +325,7 @@ BarWidget {
     id: pillButton
     anchors.fill: parent
     bar: root.bar
-    text: root.pillText
+    text: root.barIcon
     tooltipText: root.safeTooltip
     useActiveColor: false
 
@@ -336,9 +334,10 @@ BarWidget {
         root.refreshDaily(true)
       } else if (mouseButton === Qt.RightButton) {
         if (root.installed) root.launchGame()
-        else root.popupOpen = true
+        else root.open()
       } else {
-        root.popupOpen = !root.popupOpen
+        if (root.popupOpen) root.close()
+        else root.open()
       }
     }
   }
