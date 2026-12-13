@@ -17,16 +17,11 @@ BarWidget {
   // Constant commands — no fetched or untrusted value is ever interpolated.
   readonly property string barIcon: "\u{F023C}"      // md-flag-checkered
   readonly property string playIcon: "\u{F040A}"     // md-play
-  readonly property string installIcon: "\u{F01DA}"  // md-download
   readonly property string refreshIcon: "\u{F0450}"  // md-refresh
   readonly property string externalIcon: "\u{F03CC}" // md-open-in-new
 
   readonly property string launchCommand: "omarchy-games-vibes-launch world-racer"
   readonly property string websiteCommand: "xdg-open https://world-racer.vercel.app"
-  readonly property var installArgv: [
-    "omarchy-games-vibes-install",
-    "https://github.com/parth4/omarchy-world-racer-game.git"
-  ]
   readonly property var dailyFeedArgv: [
     "curl", "-fsS",
     "--max-time", "5",
@@ -45,7 +40,6 @@ BarWidget {
   property bool fetchFailed: false
   property bool noDailyToday: false
   property bool loading: false
-  property bool installing: false
   property real lastUpdatedMs: 0
 
   // Internal guards so explicit `--set` overrides in preview are not clobbered by async startup checks.
@@ -162,12 +156,6 @@ BarWidget {
     if (root.bar) root.bar.run(root.launchCommand)
   }
 
-  function installGame() {
-    if (root.installing || installProc.running) return
-    root.installing = true
-    installProc.running = true
-  }
-
   function openWebsite() {
     root.close()
     if (root.bar) root.bar.run(root.websiteCommand)
@@ -265,31 +253,6 @@ BarWidget {
     }
   }
 
-  Process {
-    id: installProc
-    command: root.installArgv
-    onExited: function(exitCode) {
-      root.installing = false
-      root._installedPinned = false
-      root.checkInstalled()
-      installRecheckTimer.restart()
-      if (exitCode === 0) {
-        root.close()
-      } else {
-        notifyProc.command = [
-          "omarchy-notification-send",
-          strings.t("notify.installFailedTitle"),
-          strings.t("notify.installFailedBody")
-        ]
-        notifyProc.running = true
-      }
-    }
-  }
-
-  Process {
-    id: notifyProc
-  }
-
   // Optional periodic background refresh; completely stopped when disabled.
   Timer {
     id: refreshTimer
@@ -308,16 +271,6 @@ BarWidget {
       if (root._dailyPinned || fetchProc.running) return
       root.loading = true
       fetchProc.running = true
-    }
-  }
-
-  // Re-check installed state ~5s after an install invocation finishes.
-  Timer {
-    id: installRecheckTimer
-    interval: 5000
-    repeat: false
-    onTriggered: {
-      if (!root._installedPinned) root.checkInstalled()
     }
   }
 
@@ -460,7 +413,8 @@ BarWidget {
         }
       }
 
-      // Primary action: Play (installed) or Install + disclosure (not installed)
+      // Primary action: Play (installed) or a static manual-install note (not installed).
+      // The game is a separately distributed manual dependency; the widget never installs it.
       Column {
         width: parent.width
         spacing: Style.space(6)
@@ -478,28 +432,13 @@ BarWidget {
           onClicked: root.launchGame()
         }
 
-        Button {
-          visible: !root.installed
-          width: parent.width
-          iconText: root.installIcon
-          text: root.installing ? strings.t("action.installing") : strings.t("action.install")
-          selected: true
-          bordered: true
-          enabled: !root.installing
-          opacity: enabled ? 1.0 : 0.6
-          foreground: root.cardText
-          accent: root.cardAccent
-          fontFamily: root.uiFont
-          onClicked: root.installGame()
-        }
-
         Text {
           textFormat: Text.PlainText
           visible: !root.installed
-          text: strings.t("install.disclosure")
+          text: strings.t("install.manualNote")
           color: root.cardMuted
           font.family: root.uiFont
-          font.pixelSize: Style.font.caption
+          font.pixelSize: Style.font.bodySmall
           width: parent.width
           wrapMode: Text.Wrap
         }

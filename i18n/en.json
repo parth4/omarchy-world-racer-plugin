@@ -10,11 +10,7 @@
   "status.stale": "Offline · as of %1",
   "status.timesInGame": "Best times in game",
   "action.play": "Play World Racer",
-  "action.install": "Install World Racer",
-  "action.installing": "Installing…",
   "action.refresh": "Refresh daily track",
   "action.website": "Website",
-  "install.disclosure": "Clones github.com/parth4/omarchy-world-racer-game into ~/Games/vibes.",
-  "notify.installFailedTitle": "World Racer install failed",
-  "notify.installFailedBody": "Run in a terminal: omarchy games vibes install https://github.com/parth4/omarchy-world-racer-game.git"
+  "install.manualNote": "World Racer isn’t installed. Install it manually from a terminal — see the plugin README."
 }

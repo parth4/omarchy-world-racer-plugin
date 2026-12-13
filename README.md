@@ -8,12 +8,13 @@ A checkered-flag [World Racer](https://world-racer.vercel.app) widget for your O
 
 - Shows a compact checkered-flag icon in your Omarchy bar (icon-only in every state, horizontal or vertical), with today's World Racer daily track in the hover tooltip.
 - Left-clicking opens a themed popup card with the full daily track name, country, and a **Play World Racer** button that launches the game in Game Vibes.
-- If World Racer is not installed in `~/Games/vibes/world-racer/`, the card offers a one-click **Install World Racer** button backed by Omarchy's own Game Vibes installer.
+- If World Racer is not installed in `~/Games/vibes/world-racer/`, the card shows a short note pointing to the manual install steps below. The widget never downloads or installs anything itself.
 
 ## Requirements
 
 - Omarchy 4.6+ (Quattro)
 - Game Vibes (included with Omarchy)
+- The World Racer game, installed manually (optional; see [Install the game (manual dependency)](#install-the-game-manual-dependency))
 - `curl` (included with Omarchy)
 - Internet access for fetching today's daily track (optional; local launch still works offline)
 
@@ -26,12 +27,22 @@ omarchy bar put io.github.parth4.world-racer --section right
 
 You can replace `right` with any bar section (`left`, `centerBegin`, `centerEnd`, `tray`, or `right`).
 
-## Install the game
+## Install the game (manual dependency)
 
-Install World Racer from the popup card's **Install World Racer** button, or from a terminal:
+The World Racer game is distributed separately from this plugin at [github.com/parth4/omarchy-world-racer-game](https://github.com/parth4/omarchy-world-racer-game) and is an optional, manual dependency. This plugin does not install, update, or fetch game code; it only launches a copy you have installed yourself. Review the game repository before installing it.
+
+Install it from a terminal with Omarchy's Game Vibes installer:
 
 ```bash
 omarchy games vibes install https://github.com/parth4/omarchy-world-racer-game
+```
+
+This places the game in `~/Games/vibes/world-racer/`. Once it is there, the popup card shows the **Play World Racer** button. Without the game, the widget still shows today's daily track.
+
+To remove the game:
+
+```bash
+omarchy games vibes remove world-racer
 ```
 
 ## Usage
@@ -63,7 +74,7 @@ The widget supports two per-widget settings in your bar layout configuration (`~
 
 - When enabled, the widget performs a single read-only `GET https://world-racer.vercel.app/api/daily-bake` request (5 s timeout, 64 KB size cap) once per refresh interval, plus on shell load, manual refresh, or when opening the popup after 10 minutes.
 - No account, no API keys, no scores written, and no telemetry.
-- Clicking **Install World Racer** invokes Omarchy's built-in `omarchy-games-vibes-install` command to clone `https://github.com/parth4/omarchy-world-racer-game.git` into `~/Games/vibes/world-racer`.
+- The widget never downloads, clones, or installs game code. Its only other command is launching a locally installed copy with `omarchy-games-vibes-launch world-racer`.
 
 ## Remove
 
@@ -71,7 +82,7 @@ The widget supports two per-widget settings in your bar layout configuration (`~
 omarchy plugin remove io.github.parth4.world-racer
 ```
 
-Removing the plugin leaves the World Racer game installed. To remove the game as well:
+Removing the plugin leaves a manually installed World Racer game in place. To remove the game as well:
 
 ```bash
 omarchy games vibes remove world-racer
@@ -79,7 +90,7 @@ omarchy games vibes remove world-racer
 
 ## External dependencies
 
-No bundled binaries or third-party packages. Uses Omarchy's built-in Game Vibes commands (`omarchy-games-vibes-launch`, `omarchy-games-vibes-install`), `omarchy-notification-send`, `xdg-open`, and `curl`.
+No bundled binaries or third-party packages. Uses Omarchy's built-in `omarchy-games-vibes-launch` command, `xdg-open`, and `curl`.
 
 ## License
 
